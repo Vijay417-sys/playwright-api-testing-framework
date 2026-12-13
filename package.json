@@ -1,0 +1,8 @@
+{
+  "name":"workspace-qa-demo",
+  "private":true,
+  "version":"1.0.0",
+  "scripts":{"test":"node --test test/*.test.js"},
+  "engines":{"node":">=22"},
+  "devDependencies":{"playwright":"1.62.1"}
+}

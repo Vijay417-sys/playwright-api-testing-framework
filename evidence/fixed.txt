@@ -1,0 +1,18 @@
+✔ A1 | create and retrieve a workspace (36.87909ms)
+✔ A2 | blank input leaves the list empty (5.579919ms)
+✔ A3 | exact duplicate returns a conflict (5.35738ms)
+A4 evidence {"first":201,"second":409,"rows":[{"id":1,"name":"Atlas"}]}
+✔ A4 | case-only duplicate cannot split a workspace (5.437999ms)
+✔ A5 | 40 characters accepted and 41 rejected (4.623276ms)
+✔ A6 | malformed JSON returns an actionable error (3.635077ms)
+✔ U1 | store uses the lowercase key but preserves display case (1.524911ms)
+✔ U2 | invalid names are rejected before accessing storage (0.255457ms)
+✔ U3 | an existing key is never overwritten (0.139196ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 387.977155

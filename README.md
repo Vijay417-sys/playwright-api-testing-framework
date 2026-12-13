@@ -1,29 +1,65 @@
-# Workspace API • QA portfolio demonstration
+# Workspace API testing with Playwright
 
-A small, AI-assisted JavaScript exercise with synthetic data. It demonstrates how to reproduce a failure and confirm a fix. No client systems or private data are involved.
+[![Workspace QA](https://github.com/Vijay417-sys/playwright-api-testing-framework/actions/workflows/qa.yml/badge.svg?branch=main)](https://github.com/Vijay417-sys/playwright-api-testing-framework/actions/workflows/qa.yml)
 
-## Run locally
+**Vijay Hosapeti** · JavaScript · Playwright · Node.js · GitHub Actions
 
-With Node.js 22 or 24 and npm, open this folder in a terminal.
+Can a team accidentally create two workspaces by changing a capital letter? This sample reproduces that bug and checks both the API response and the data left behind.
 
-```sh
-npm install
+[Read the one-page bug report (PDF)](evidence/Vijay_QA_Sample.pdf) · [View the first successful GitHub Actions run](https://github.com/Vijay417-sys/playwright-api-testing-framework/actions/runs/49142914430)
+
+## A4 — Duplicate names
+
+A workspace name must be unique regardless of case. The service should preserve the spelling the team first chose.
+
+| Request | With the defect | After the fix |
+| --- | --- | --- |
+| POST `/workspaces` with `{"name":"Atlas"}` | 201 Created | 201 Created |
+| POST `/workspaces` with `{"name":"ATLAS"}` | 201 Created | 409 Conflict |
+| GET `/workspaces` | Two records, Atlas and ATLAS | One record, Atlas |
+| Local test results | [8 passed, 1 failed](evidence/legacy.txt) | [9 passed](evidence/fixed.txt) |
+
+The [service](api.js) uses a lowercase lookup key and keeps the original name for display. The [regression test](test/api.test.js) also reads the list after the rejected request. That catches an extra record even if the API returns the expected error code.
+
+## Run the tests
+
+Use Node.js 22 or 24 and npm. Playwright sends HTTP requests directly, so no browser installation is needed.
+
+```bash
+npm ci
 npm test
-DEMO_LEGACY=1 npm test
 ```
 
-The last command uses Linux or macOS shell syntax. It deliberately activates the original defect for the API tests only and should exit with one failure, A4. Run plain `npm test` again to check the corrected version. For Windows PowerShell use `$env:DEMO_LEGACY='1'`, then `npm test`, then `Remove-Item Env:DEMO_LEGACY`. No browser download is needed for Playwright's HTTP client.
+All nine checks should pass. To reproduce the deliberate failure on Linux or macOS, run the following commands one at a time.
 
-## What to explain
+```bash
+DEMO_LEGACY=1 npm test
+npm test
+```
 
-- The sample contract allows names of 1–40 characters after trimming. Names must be unique ignoring letter case. The first spelling is preserved for display.
-- Each API test starts a fresh in-memory server on a random loopback port. Six Playwright HTTP cases exercise the running server. Three Node unit tests check the service directly with controlled dependencies.
-- Read A4 in test/api.test.js. Two POST requests send Atlas and ATLAS. A GET checks the stored rows. Returning the right status alone cannot prove there was no extra write.
-- In api.js, legacy mode uses the display name as the lookup key. The fix lowercases the key while preserving display case. In a real database, also enforce uniqueness in storage and test simultaneous writes.
-- Compare the local run summaries in evidence/. These are excerpts. Times vary.
+The first command enables the defect for API tests only. A4 should fail with `201 !== 409`. The second command returns to the corrected behavior.
 
-## Pull requests
+<details>
+<summary>Reproduce the same result in Windows PowerShell</summary>
 
-The included GitHub Actions example runs npm test. With the owner's approval, upload the files including .github/workflows/qa.yml to a test repository, run the workflow and verify the status check on a pull request. Require the workspace-tests check through the repository's branch rules if the owner wants merging to depend on it. A workflow file alone does not enforce a merge block.
+```powershell
+$env:DEMO_LEGACY = '1'
+npm test
+Remove-Item Env:DEMO_LEGACY
+npm test
+```
 
-This example has only GET and POST. It has no persistent database, user accounts, UI or production configuration. Only the local Node and Playwright tests were run. The hosted CI workflow was not executed.
+</details>
+
+## Test coverage
+
+| Suite | Checks | What it verifies |
+| --- | ---: | --- |
+| [Playwright HTTP tests](test/api.test.js) | 6 | Create and retrieve, blank names, exact duplicates, case-only duplicates, 40/41-character boundary and malformed JSON |
+| [Node.js unit tests](test/unit.test.js) | 3 | Lowercase lookup key with original display name, validation before storage access and protection against overwrites |
+
+Each HTTP test starts a fresh local server with its own in-memory store. The [GitHub Actions workflow](.github/workflows/qa.yml) runs the corrected suite on pushes to `main`, pull requests and manual starts. The PDF covers the local demonstration. The linked Actions run records the separate hosted check.
+
+## Scope
+
+This AI-assisted practice project uses synthetic data and two HTTP operations. Browser UI, authentication, persistent databases and concurrent writes are outside its scope.
